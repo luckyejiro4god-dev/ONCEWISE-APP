@@ -1,0 +1,158 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Authentication & Membership Helpers
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isUser(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function getMembership(orgId) {
+      return get(/databases/$(database)/documents/organisations/$(orgId)/memberships/$(request.auth.uid));
+    }
+
+    function isOrgMember(orgId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/organisations/$(orgId)/memberships/$(request.auth.uid)) &&
+        getMembership(orgId).data.status == 'Active';
+    }
+
+    function getMemberRole(orgId) {
+      return getMembership(orgId).data.role;
+    }
+
+    function isPlatformOwner(orgId) {
+      return isOrgMember(orgId) && getMemberRole(orgId) == 'Platform Owner';
+    }
+
+    function isOrgOwner(orgId) {
+      return isOrgMember(orgId) && (
+        isPlatformOwner(orgId) ||
+        getMemberRole(orgId) == 'Organisation Owner'
+      );
+    }
+
+    function isOrgAdmin(orgId) {
+      return isOrgMember(orgId) && (
+        isOrgOwner(orgId) ||
+        getMemberRole(orgId) == 'Organisation Administrator'
+      );
+    }
+
+    function isReviewer(orgId) {
+      return isOrgMember(orgId) && (
+        isOrgAdmin(orgId) ||
+        getMemberRole(orgId) == 'Reviewer'
+      );
+    }
+
+    function isDecisionManager(orgId) {
+      return isOrgMember(orgId) && (
+        isOrgAdmin(orgId) ||
+        getMemberRole(orgId) == 'Decision Manager'
+      );
+    }
+
+    // User Profile Registry
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create, update: if isUser(userId);
+      allow delete: if false;
+    }
+
+    // Organisations Collection (Tenants)
+    match /organisations/{orgId} {
+      allow get: if isOrgMember(orgId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isOrgAdmin(orgId);
+      allow delete: if false; // Tenant organisations are immutable in lifecycle
+
+      // Departments Subcollection
+      match /departments/{deptId} {
+        allow read: if isOrgMember(orgId);
+        allow create, update, delete: if isOrgAdmin(orgId);
+      }
+
+      // Memberships Subcollection (RBAC & Tenant Members)
+      match /memberships/{memberId} {
+        allow read: if isOrgMember(orgId);
+        // Prevent privilege escalation: Only Org Admins/Owners can manage memberships
+        allow create, update, delete: if isOrgAdmin(orgId) &&
+          request.resource.data.organisationId == orgId;
+      }
+
+      // Decisions Subcollection
+      match /decisions/{decisionId} {
+        // Read restriction: Restricted confidentiality requires Org Admin/Owner
+        allow get: if isOrgMember(orgId) && (
+          resource.data.confidentialityLevel != 'Restricted' ||
+          isOrgAdmin(orgId)
+        );
+        allow list: if isOrgMember(orgId);
+
+        // Create: Decision Manager or Org Admin
+        allow create: if (isDecisionManager(orgId) || isOrgAdmin(orgId)) &&
+          request.resource.data.organisationId == orgId;
+
+        // Update: Decision Managers/Admins can edit context.
+        // Approvals (transitioning to Approved/Active) strictly require Reviewer or Admin (Staff Viewer / Decision Manager cannot approve)
+        allow update: if (isDecisionManager(orgId) || isOrgAdmin(orgId) || isReviewer(orgId)) &&
+          request.resource.data.organisationId == orgId &&
+          (
+            // If changing status to Approved or Active, must be Reviewer or Admin
+            !(request.resource.data.status in ['Approved', 'Active'] && resource.data.status != request.resource.data.status) ||
+            isReviewer(orgId)
+          );
+
+        allow delete: if false; // Decisions are superseded or archived, never deleted
+      }
+
+      // Implementation Items Subcollection
+      match /implementationItems/{itemId} {
+        allow read: if isOrgMember(orgId);
+        allow create: if isDecisionManager(orgId) && request.resource.data.organisationId == orgId;
+        
+        // Members can report completion, but verification strictly requires Reviewer or Decision Manager/Admin
+        allow update: if isOrgMember(orgId) &&
+          request.resource.data.organisationId == orgId &&
+          (
+            // If updating status to Verified or Rejected, must be Reviewer or Decision Manager or Admin
+            !(request.resource.data.status in ['Verified', 'Rejected'] && resource.data.status != request.resource.data.status) ||
+            (isReviewer(orgId) || isDecisionManager(orgId))
+          );
+        
+        allow delete: if isDecisionManager(orgId);
+      }
+
+      // Conflicts Subcollection
+      match /conflicts/{conflictId} {
+        allow read: if isOrgMember(orgId);
+        allow create, update: if isReviewer(orgId) && request.resource.data.organisationId == orgId;
+        allow delete: if isOrgAdmin(orgId);
+      }
+
+      // Audit Logs Subcollection (Strictly Immutable Ledger)
+      match /auditLogs/{logId} {
+        // Read: Restricted to Organisation Admins & Reviewers
+        allow read: if isOrgAdmin(orgId) || isReviewer(orgId);
+        
+        // Create: Any active member can record an audit log with their authenticated UID
+        allow create: if isOrgMember(orgId) &&
+          request.resource.data.organisationId == orgId &&
+          request.resource.data.userId == request.auth.uid;
+        
+        // Strictly prevent tampering / updates / deletes
+        allow update, delete: if false;
+      }
+    }
+  }
+}

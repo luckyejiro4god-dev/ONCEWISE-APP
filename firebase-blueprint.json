@@ -1,0 +1,161 @@
+{
+  "entities": {
+    "Organisation": {
+      "title": "Organisation",
+      "description": "Tenant organisation record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 128 },
+        "slug": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name", "slug"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Department belonging to an organisation",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "organisationId": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 100 },
+        "leadRole": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["id", "organisationId", "name"]
+    },
+    "Membership": {
+      "title": "Membership",
+      "description": "User organisation membership with role",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "organisationId": { "type": "string", "maxLength": 64 },
+        "role": { "type": "string", "enum": ["Platform Owner", "Organisation Owner", "Organisation Administrator", "Decision Manager", "Reviewer", "Staff Viewer"] },
+        "department": { "type": "string", "maxLength": 100 },
+        "title": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["Active", "Suspended", "Invited"] }
+      },
+      "required": ["id", "userId", "organisationId", "role", "status"]
+    },
+    "Decision": {
+      "title": "Decision",
+      "description": "Core institutional decision record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "organisationId": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 200 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "detailedContext": { "type": "string", "maxLength": 5000 },
+        "reasonForDecision": { "type": "string", "maxLength": 5000 },
+        "category": { "type": "string", "maxLength": 100 },
+        "department": { "type": "string", "maxLength": 100 },
+        "decisionOwner": { "type": "string", "maxLength": 100 },
+        "approvingAuthority": { "type": "string", "maxLength": 100 },
+        "decisionDate": { "type": "string", "maxLength": 30 },
+        "effectiveDate": { "type": "string", "maxLength": 30 },
+        "reviewDate": { "type": "string", "maxLength": 30 },
+        "expiryDate": { "type": "string", "maxLength": 30 },
+        "confidentialityLevel": { "type": "string", "enum": ["Normal", "Internal", "Restricted"] },
+        "status": { "type": "string", "enum": ["Draft", "Submitted for Review", "Approved", "Active", "Under Review", "Renewed", "Modified", "Superseded", "Expired", "Archived"] },
+        "version": { "type": "number" },
+        "supersededBy": { "type": "string", "maxLength": 64 },
+        "supersedes": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "organisationId", "title", "summary", "reasonForDecision", "confidentialityLevel", "status"]
+    },
+    "ImplementationItem": {
+      "title": "ImplementationItem",
+      "description": "Post-decision required action item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "decisionId": { "type": "string", "maxLength": 64 },
+        "organisationId": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "responsibleDepartment": { "type": "string", "maxLength": 100 },
+        "responsibleRole": { "type": "string", "maxLength": 100 },
+        "dueDate": { "type": "string", "maxLength": 30 },
+        "evidenceType": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["Pending", "In Progress", "Reported Complete", "Verified", "Rejected", "Not Applicable"] },
+        "reportedBy": { "type": "string", "maxLength": 100 },
+        "reportedDate": { "type": "string", "maxLength": 30 },
+        "verifiedBy": { "type": "string", "maxLength": 100 },
+        "verifiedDate": { "type": "string", "maxLength": 30 },
+        "evidenceNotes": { "type": "string", "maxLength": 2000 },
+        "evidenceUrl": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["id", "decisionId", "organisationId", "description", "status"]
+    },
+    "Conflict": {
+      "title": "Conflict",
+      "description": "Detected possible conflict between decisions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "organisationId": { "type": "string", "maxLength": 64 },
+        "decisionIdA": { "type": "string", "maxLength": 64 },
+        "decisionIdB": { "type": "string", "maxLength": 64 },
+        "conflictType": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["Active", "Reviewed", "Dismissed"] },
+        "detectedAt": { "type": "string" }
+      },
+      "required": ["id", "organisationId", "decisionIdA", "decisionIdB", "description", "status"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable audit log event",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "organisationId": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 100 },
+        "userRole": { "type": "string", "maxLength": 100 },
+        "action": { "type": "string", "maxLength": 100 },
+        "targetType": { "type": "string", "maxLength": 50 },
+        "targetId": { "type": "string", "maxLength": 64 },
+        "targetTitle": { "type": "string", "maxLength": 200 },
+        "details": { "type": "string", "maxLength": 2000 },
+        "timestamp": { "type": "string" }
+      },
+      "required": ["id", "organisationId", "userId", "action", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/organisations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organisation" },
+      "description": "Tenant organisation metadata"
+    },
+    "/organisations/{orgId}/departments/{deptId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "Departments of the organisation"
+    },
+    "/organisations/{orgId}/memberships/{memberId}": {
+      "schema": { "$ref": "#/entities/Membership" },
+      "description": "User memberships within organisation"
+    },
+    "/organisations/{orgId}/decisions/{decisionId}": {
+      "schema": { "$ref": "#/entities/Decision" },
+      "description": "Decisions belonging to organisation"
+    },
+    "/organisations/{orgId}/implementationItems/{itemId}": {
+      "schema": { "$ref": "#/entities/ImplementationItem" },
+      "description": "Post-decision implementation tracking"
+    },
+    "/organisations/{orgId}/conflicts/{conflictId}": {
+      "schema": { "$ref": "#/entities/Conflict" },
+      "description": "Flagged potential decision conflicts"
+    },
+    "/organisations/{orgId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Audit trail of all administrative and decision activities"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ONCEWISE",
+  "description": "Organisational Decision Lifecycle and Institutional Memory Platform to remember what was decided, why, who is affected, and verify implementation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
