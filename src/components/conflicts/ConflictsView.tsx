@@ -8,11 +8,9 @@ import { ClarifyingDecisionModal } from './ClarifyingDecisionModal';
 import {
   AlertOctagon,
   Sparkles,
-  AlertTriangle,
   Scale,
   ShieldCheck,
   Filter,
-  Plus,
   RefreshCw,
   Search,
   BookOpen

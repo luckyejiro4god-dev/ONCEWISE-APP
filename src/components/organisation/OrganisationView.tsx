@@ -4,22 +4,14 @@ import { Organisation, Membership, UserRole } from '../../types';
 import { RoleBadge } from '../common/Badge';
 import {
   Building2,
-  Users,
   Shield,
-  Layers,
-  UserCheck,
-  CheckCircle2,
-  Lock,
-  Mail,
-  MapPin,
-  Calendar
+  Layers
 } from 'lucide-react';
 
 export function OrganisationView() {
   const [org, setOrg] = useState<Organisation>(storage.getCurrentOrganisation());
   const [members, setMembers] = useState<Membership[]>(storage.getMemberships());
   const currentMember = storage.getCurrentMembership();
-  const canManageUsers = storage.checkPermission('manage_users');
 
   useEffect(() => {
     const update = () => {

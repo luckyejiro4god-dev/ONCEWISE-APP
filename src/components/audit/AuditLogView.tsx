@@ -3,14 +3,9 @@ import { storage } from '../../services/storage';
 import { AuditLogEntry } from '../../types';
 import { RoleBadge } from '../common/Badge';
 import {
-  FileSpreadsheet,
   Search,
-  Filter,
-  Shield,
   Lock,
-  Download,
-  Calendar,
-  UserCheck
+  Download
 } from 'lucide-react';
 
 export function AuditLogView() {

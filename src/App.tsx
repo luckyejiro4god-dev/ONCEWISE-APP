@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { Decision } from './types';
+import { Decision, Organisation } from './types';
 import { Header } from './components/layout/Header';
 import { Sidebar } from './components/layout/Sidebar';
 import { DashboardView } from './components/dashboard/DashboardView';
@@ -12,12 +12,19 @@ import { ImplementationView } from './components/implementation/ImplementationVi
 import { MemorySearchView } from './components/memory/MemorySearchView';
 import { ConflictsView } from './components/conflicts/ConflictsView';
 import { OrganisationView } from './components/organisation/OrganisationView';
+import { AdministrationCenter } from './components/admin/AdministrationCenter';
+import { SecurityCenterView } from './components/security/SecurityCenterView';
 import { AuditLogView } from './components/audit/AuditLogView';
 import { SettingsView } from './components/settings/SettingsView';
-import { AlertOctagon, ShieldAlert, Lock } from 'lucide-react';
+import { LandingPage } from './components/public/LandingPage';
+import { OrganisationOnboardingModal } from './components/onboarding/OrganisationOnboardingModal';
+import { SetupWizard } from './components/onboarding/SetupWizard';
+import { AuthModal } from './components/auth/AuthModal';
+import { ShieldAlert } from 'lucide-react';
+import { storage } from './services/storage';
 
 function AppContent() {
-  const { currentMember, isSuspended } = useAuth();
+  const { currentMember, currentOrg, isSuspended } = useAuth();
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedDecisionId, setSelectedDecisionId] = useState<string | null>(null);
@@ -26,9 +33,22 @@ function AppContent() {
   const [highlightItemId, setHighlightItemId] = useState<string | undefined>(undefined);
   const [highlightConflictId, setHighlightConflictId] = useState<string | undefined>(undefined);
 
+  // SaaS Navigation & Modal states
+  const [showLandingPage, setShowLandingPage] = useState<boolean>(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+  const [isOnboardingModalOpen, setIsOnboardingModalOpen] = useState<boolean>(false);
+  const [isSetupWizardOpen, setIsSetupWizardOpen] = useState<boolean>(false);
+  const [wizardOrg, setWizardOrg] = useState<Organisation | null>(null);
+
+  const isOwnerOrAdmin =
+    currentMember.role === 'Platform Owner' ||
+    currentMember.role === 'Organisation Owner' ||
+    currentMember.role === 'Organisation Administrator';
+
   // Navigation handler
   const handleNavigate = (tab: string, targetId?: string) => {
     setActiveTab(tab);
+    setShowLandingPage(false);
     if (tab === 'decisions') {
       if (targetId) {
         setSelectedDecisionId(targetId);
@@ -56,6 +76,42 @@ function AppContent() {
     setEditingDecision(undefined);
   };
 
+  const handleOrganisationCreated = (newOrg: Organisation) => {
+    setWizardOrg(newOrg);
+    setIsSetupWizardOpen(true);
+    setShowLandingPage(false);
+  };
+
+  const handleLaunchDemo = () => {
+    storage.setCurrentOrganisationId('org-greenfield-academy-001');
+    setShowLandingPage(false);
+    setActiveTab('dashboard');
+  };
+
+  // If Public Landing Page is active, display landing page
+  if (showLandingPage) {
+    return (
+      <div id="oncewise-public-landing-root">
+        <LandingPage
+          onOpenLogin={() => setIsAuthModalOpen(true)}
+          onOpenOnboarding={() => setIsOnboardingModalOpen(true)}
+          onLaunchDemo={handleLaunchDemo}
+        />
+
+        <AuthModal
+          isOpen={isAuthModalOpen}
+          onClose={() => setIsAuthModalOpen(false)}
+        />
+
+        <OrganisationOnboardingModal
+          isOpen={isOnboardingModalOpen}
+          onClose={() => setIsOnboardingModalOpen(false)}
+          onOrganisationCreated={handleOrganisationCreated}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#0B0F17] flex flex-col font-sans antialiased text-slate-100" id="oncewise-app-root">
       {/* Account Deactivation / Suspension Barrier Banner */}
@@ -80,6 +136,11 @@ function AppContent() {
           onNavigate={(tab) => handleNavigate(tab)}
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
+          onExitToLanding={() => setShowLandingPage(true)}
+          onOpenSetupWizard={() => {
+            setWizardOrg(currentOrg);
+            setIsSetupWizardOpen(true);
+          }}
         />
 
         {/* Main Content Area */}
@@ -89,6 +150,8 @@ function AppContent() {
             onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
             activeTab={activeTab}
             onNavigate={handleNavigate}
+            onExitToLanding={() => setShowLandingPage(true)}
+            onOpenOnboarding={() => setIsOnboardingModalOpen(true)}
           />
 
           {/* Main Viewport */}
@@ -166,7 +229,11 @@ function AppContent() {
               />
             )}
 
-            {activeTab === 'organisation' && <OrganisationView />}
+            {activeTab === 'organisation' && (
+              isOwnerOrAdmin ? <AdministrationCenter /> : <OrganisationView />
+            )}
+
+            {activeTab === 'security' && <SecurityCenterView />}
 
             {activeTab === 'audit' && <AuditLogView />}
 
@@ -185,6 +252,34 @@ function AppContent() {
           setActiveTab('decisions');
         }}
       />
+
+      {/* SaaS Auth Modal */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+      />
+
+      {/* SaaS Onboarding Modal */}
+      <OrganisationOnboardingModal
+        isOpen={isOnboardingModalOpen}
+        onClose={() => setIsOnboardingModalOpen(false)}
+        onOrganisationCreated={handleOrganisationCreated}
+      />
+
+      {/* Setup Wizard Modal */}
+      {isSetupWizardOpen && wizardOrg && (
+        <SetupWizard
+          organisation={wizardOrg}
+          onComplete={() => {
+            setIsSetupWizardOpen(false);
+            setWizardOrg(null);
+          }}
+          onDismiss={() => {
+            setIsSetupWizardOpen(false);
+            setWizardOrg(null);
+          }}
+        />
+      )}
     </div>
   );
 }

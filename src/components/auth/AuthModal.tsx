@@ -5,12 +5,10 @@ import {
   Mail,
   KeyRound,
   User,
-  Building2,
   ShieldCheck,
   AlertTriangle,
   CheckCircle2,
   Users,
-  Sparkles,
   LogOut
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';

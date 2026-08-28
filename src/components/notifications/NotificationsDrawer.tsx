@@ -36,14 +36,26 @@ export function NotificationsDrawer({ isOpen, onClose, onNavigate }: Notificatio
 
   const getIcon = (type: NotificationItem['type']) => {
     switch (type) {
+      case 'review_overdue':
+        return <AlertTriangle className="w-4 h-4 text-rose-400" />;
+      case 'review_1d':
+      case 'review_7d':
+      case 'review_30d':
       case 'review_due':
-        return <Clock className="w-4 h-4 text-amber-600" />;
+        return <Clock className="w-4 h-4 text-amber-400" />;
+      case 'expiry_expired':
+        return <AlertTriangle className="w-4 h-4 text-slate-400" />;
+      case 'expiry_1d':
+      case 'expiry_7d':
+      case 'expiry_30d':
+      case 'expiry_approaching':
+        return <Clock className="w-4 h-4 text-purple-400" />;
       case 'conflict_flagged':
-        return <AlertTriangle className="w-4 h-4 text-rose-600" />;
+        return <AlertTriangle className="w-4 h-4 text-rose-500" />;
       case 'implementation_pending':
-        return <CheckCircle className="w-4 h-4 text-sky-600" />;
+        return <CheckCircle className="w-4 h-4 text-sky-400" />;
       default:
-        return <Info className="w-4 h-4 text-indigo-600" />;
+        return <Info className="w-4 h-4 text-indigo-400" />;
     }
   };
 

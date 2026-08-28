@@ -2,26 +2,20 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { storage } from '../../services/storage';
 import {
-  Settings,
   RotateCcw,
-  Shield,
   ShieldAlert,
   ShieldCheck,
   Database,
   Lock,
-  BrainCircuit,
-  FileCode,
   CheckCircle2,
-  AlertTriangle,
   Users,
-  Play,
-  Key
+  Play
 } from 'lucide-react';
 import { SecurityVerificationModal } from '../security/SecurityVerificationModal';
 import { AuthModal } from '../auth/AuthModal';
 
 export function SettingsView() {
-  const { currentOrg, currentMember, isSuspended, toggleUserSuspension } = useAuth();
+  const { currentOrg, toggleUserSuspension } = useAuth();
   const [resetSuccess, setResetSuccess] = useState(false);
   const [isSecurityModalOpen, setIsSecurityModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);

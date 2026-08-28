@@ -1,21 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { storage } from '../../services/storage';
-import { Decision, DecisionStatus, ConfidentialityLevel } from '../../types';
+import { Decision } from '../../types';
 import { DecisionStatusBadge, ConfidentialityBadge } from '../common/Badge';
 import { LifecycleTestSuiteModal } from './LifecycleTestSuiteModal';
 import {
   Search,
-  Filter,
   PlusCircle,
   FileCheck2,
-  Calendar,
-  Layers,
-  Shield,
   Download,
-  Building,
-  User,
-  ExternalLink,
-  SlidersHorizontal,
   X,
   ShieldCheck
 } from 'lucide-react';
@@ -327,7 +319,7 @@ export function DecisionsListView({
                   </div>
                   <div>
                     <span className="text-slate-500 block text-[10px]">Review Target</span>
-                    <span className="font-semibold text-slate-200 font-mono">{decision.reviewDate}</span>
+                    <span className="font-semibold text-slate-200 font-mono">{decision.reviewDate || 'None'}</span>
                   </div>
                 </div>
               </div>

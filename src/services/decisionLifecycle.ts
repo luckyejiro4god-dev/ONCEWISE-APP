@@ -468,9 +468,75 @@ export class DecisionLifecycleEngine {
       case 'Expired':
         return [
           {
+            targetStatus: 'Renewed',
+            label: 'Renew Policy Cycle',
+            description: 'Reinstate and renew this expired policy with an updated review and expiry schedule.',
+            buttonVariant: 'success',
+            requiresConfirmation: true,
+            confirmationTitle: 'Renew Expired Policy',
+            confirmationMessage: 'Reinstate and renew this expired decision with a new forward review date.',
+            requiresReason: true,
+            requiresReviewDate: true,
+            allowedRoles: [
+              'Platform Owner',
+              'Organisation Owner',
+              'Organisation Administrator',
+              'Reviewer'
+            ]
+          },
+          {
+            targetStatus: 'Modified',
+            label: 'Modify & Release Revision (v+1)',
+            description: 'Revise terms and release a new version of this expired decision.',
+            buttonVariant: 'purple',
+            requiresConfirmation: true,
+            confirmationTitle: 'Modify Expired Policy',
+            confirmationMessage: 'Create an amended revision while archiving the original expired snapshot.',
+            requiresReason: true,
+            allowedRoles: [
+              'Platform Owner',
+              'Organisation Owner',
+              'Organisation Administrator',
+              'Reviewer'
+            ]
+          },
+          {
+            targetStatus: 'Superseded',
+            label: 'Supersede with Successor Policy',
+            description: 'Formally replace this expired decision with a successor institutional policy.',
+            buttonVariant: 'danger',
+            requiresConfirmation: true,
+            confirmationTitle: 'Supersede Expired Decision',
+            confirmationMessage: 'Mark this expired record as superseded and link to the successor policy.',
+            requiresReason: true,
+            requiresSupersedingDecision: true,
+            allowedRoles: [
+              'Platform Owner',
+              'Organisation Owner',
+              'Organisation Administrator',
+              'Reviewer'
+            ]
+          },
+          {
+            targetStatus: 'Archived',
+            label: 'Formally Archive Record',
+            description: 'Move expired decision to permanent historical archive.',
+            buttonVariant: 'info',
+            requiresConfirmation: true,
+            confirmationTitle: 'Archive Expired Decision',
+            confirmationMessage: 'Formally move this expired decision to institutional archive memory.',
+            requiresReason: true,
+            allowedRoles: [
+              'Platform Owner',
+              'Organisation Owner',
+              'Organisation Administrator',
+              'Reviewer'
+            ]
+          },
+          {
             targetStatus: 'Under Review',
-            label: 'Re-evaluate Expired Decision',
-            description: 'Reopen expired record for formal governance reconsideration.',
+            label: 'Reopen for Committee Review',
+            description: 'Reopen expired record for formal committee re-evaluation.',
             buttonVariant: 'warning',
             requiresConfirmation: true,
             confirmationTitle: 'Reopen Expired Decision for Review',

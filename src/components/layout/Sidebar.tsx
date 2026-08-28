@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { storage } from '../../services/storage';
+import { useAuth } from '../../context/AuthContext';
 import {
   LayoutDashboard,
   FileCheck2,
@@ -12,6 +13,9 @@ import {
   FileSpreadsheet,
   Settings,
   ShieldCheck,
+  Shield,
+  Home,
+  Sparkles,
   X
 } from 'lucide-react';
 
@@ -20,9 +24,19 @@ interface SidebarProps {
   onNavigate: (tab: string) => void;
   isOpen: boolean;
   onClose: () => void;
+  onExitToLanding?: () => void;
+  onOpenSetupWizard?: () => void;
 }
 
-export function Sidebar({ activeTab, onNavigate, isOpen, onClose }: SidebarProps) {
+export function Sidebar({
+  activeTab,
+  onNavigate,
+  isOpen,
+  onClose,
+  onExitToLanding,
+  onOpenSetupWizard
+}: SidebarProps) {
+  const { currentMember, currentOrg } = useAuth();
   const [counts, setCounts] = useState({
     activeDecisions: 0,
     reviewsDue: 0,
@@ -31,16 +45,21 @@ export function Sidebar({ activeTab, onNavigate, isOpen, onClose }: SidebarProps
     unreadNotifs: 0
   });
 
+  const isOwnerOrAdmin =
+    currentMember.role === 'Platform Owner' ||
+    currentMember.role === 'Organisation Owner' ||
+    currentMember.role === 'Organisation Administrator';
+
   useEffect(() => {
     const update = () => {
-      const decisions = storage.getDecisions();
-      const implementations = storage.getImplementationItems();
-      const conflicts = storage.getConflicts().filter((c) => c.status === 'Active');
+      const decisions = storage.getDecisions(currentOrg.id);
+      const implementations = storage.getImplementationItems(currentOrg.id);
+      const conflicts = storage.getConflicts(currentOrg.id).filter((c) => c.status === 'Active');
       const notifs = storage.getNotifications().filter((n) => !n.read);
 
       const activeDecisions = decisions.filter((d) => d.status === 'Active').length;
       const reviewsDue = decisions.filter(
-        (d) => d.status === 'Under Review' || new Date(d.reviewDate) <= new Date()
+        (d) => d.status === 'Under Review' || Boolean(d.reviewDate && new Date(d.reviewDate) <= new Date())
       ).length;
       const pendingImplementation = implementations.filter(
         (i) => i.status === 'Reported Complete' || i.status === 'In Progress' || i.status === 'Pending'
@@ -57,7 +76,7 @@ export function Sidebar({ activeTab, onNavigate, isOpen, onClose }: SidebarProps
 
     update();
     return storage.subscribe(update);
-  }, []);
+  }, [currentOrg.id]);
 
   const navItems = [
     {
@@ -110,9 +129,17 @@ export function Sidebar({ activeTab, onNavigate, isOpen, onClose }: SidebarProps
     },
     {
       id: 'organisation',
-      label: 'Organisation',
+      label: isOwnerOrAdmin ? 'Administration' : 'Organisation Directory',
       icon: Building2,
-      badge: null
+      badge: isOwnerOrAdmin ? 'Admin' : null,
+      badgeColor: 'bg-indigo-950/70 text-indigo-300 border border-indigo-800/50'
+    },
+    {
+      id: 'security',
+      label: 'Security Center',
+      icon: Shield,
+      badge: '100%',
+      badgeColor: 'bg-emerald-950/70 text-emerald-300 border border-emerald-800/50'
     },
     {
       id: 'audit',
@@ -122,7 +149,7 @@ export function Sidebar({ activeTab, onNavigate, isOpen, onClose }: SidebarProps
     },
     {
       id: 'settings',
-      label: 'Settings',
+      label: 'Platform Engine',
       icon: Settings,
       badge: null
     }
@@ -173,8 +200,24 @@ export function Sidebar({ activeTab, onNavigate, isOpen, onClose }: SidebarProps
           "Remember what your organisation decided."
         </div>
 
+        {/* Setup Wizard Banner if not complete */}
+        {currentOrg.isSetupComplete === false && onOpenSetupWizard && (
+          <div className="p-3 m-3 bg-indigo-950/70 border border-indigo-700/80 rounded-xl space-y-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-300">
+              <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+              <span>Setup Incomplete ({currentOrg.setupStep || 1}/7)</span>
+            </div>
+            <button
+              onClick={onOpenSetupWizard}
+              className="w-full py-1 px-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded text-[11px] font-semibold transition-colors"
+            >
+              Resume Setup Wizard
+            </button>
+          </div>
+        )}
+
         {/* Navigation list */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -189,13 +232,13 @@ export function Sidebar({ activeTab, onNavigate, isOpen, onClose }: SidebarProps
                     : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
                 }`}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                  <span className="tracking-wide">{item.label}</span>
+                  <span className="tracking-wide truncate">{item.label}</span>
                 </div>
                 {item.badge && (
                   <span
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap ${
+                    className={`px-1.5 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap ml-1 ${
                       isActive ? 'bg-indigo-800 text-white' : item.badgeColor || 'bg-slate-800 text-slate-300'
                     }`}
                   >
@@ -207,15 +250,22 @@ export function Sidebar({ activeTab, onNavigate, isOpen, onClose }: SidebarProps
           })}
         </nav>
 
-        {/* Footer info */}
-        <div className="p-4 border-t border-slate-800/80 bg-[#090D18] text-xs text-slate-400">
-          <div className="flex items-center gap-2 mb-1 text-slate-300 font-medium">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Zero-Trust Multi-Tenancy</span>
+        {/* Footer info & Public Site Link */}
+        <div className="p-3 border-t border-slate-800/80 bg-[#090D18] text-xs space-y-2">
+          {onExitToLanding && (
+            <button
+              onClick={onExitToLanding}
+              className="w-full py-1.5 px-3 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 rounded-lg text-xs font-medium flex items-center justify-center gap-2 transition-colors"
+            >
+              <Home className="w-3.5 h-3.5 text-indigo-400" />
+              <span>Public Landing Page</span>
+            </button>
+          )}
+
+          <div className="flex items-center gap-2 text-slate-400 text-[11px]">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span className="truncate">Zero-Trust Isolation • {currentOrg.id}</span>
           </div>
-          <p className="text-[11px] text-slate-400 leading-tight">
-            Role validation enforced across all records & views.
-          </p>
         </div>
       </aside>
     </>

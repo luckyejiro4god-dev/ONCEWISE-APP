@@ -1,20 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { storage } from '../../services/storage';
-import { ImplementationItem, ImplementationStatus, Decision } from '../../types';
+import { ImplementationItem, Decision } from '../../types';
 import { ImplementationStatusBadge } from '../common/Badge';
 import { EvidenceVerificationModal } from './EvidenceVerificationModal';
 import { Modal } from '../common/Modal';
 import {
   ListTodo,
-  CheckCircle2,
-  Clock,
   AlertCircle,
   PlusCircle,
-  FileCheck,
   Search,
   ExternalLink,
   ShieldCheck,
-  Building,
   UploadCloud,
   Send
 } from 'lucide-react';

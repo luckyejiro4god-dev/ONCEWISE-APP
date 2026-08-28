@@ -142,7 +142,7 @@ export function DecisionFormModal({
       approvingAuthority: approvingAuthority.trim() || 'Authorised Body',
       decisionDate,
       effectiveDate,
-      reviewDate,
+      reviewDate: reviewDate || undefined,
       expiryDate: expiryDate || undefined,
       confidentialityLevel,
       status,
@@ -341,29 +341,59 @@ export function DecisionFormModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-200 mb-1">
-                Review Date
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-semibold text-slate-200">
+                  Review Date (Optional)
+                </label>
+                {reviewDate && (
+                  <button
+                    type="button"
+                    onClick={() => setReviewDate('')}
+                    className="text-[10px] text-slate-400 hover:text-rose-300"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
               <input
                 id="input-decision-review-date"
                 type="date"
                 value={reviewDate}
                 onChange={(e) => setReviewDate(e.target.value)}
+                placeholder="No Review Date"
                 className="w-full px-2.5 py-1.5 text-xs bg-slate-900 border border-slate-700 text-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
+              <span className="text-[10px] text-slate-500 block mt-0.5">
+                {reviewDate ? 'Alerts at 30d, 7d, 1d & overdue' : 'Perpetual charter (no review)'}
+              </span>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-200 mb-1">
-                Expiry Date (Optional)
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-semibold text-slate-200">
+                  Expiry Date (Optional)
+                </label>
+                {expiryDate && (
+                  <button
+                    type="button"
+                    onClick={() => setExpiryDate('')}
+                    className="text-[10px] text-slate-400 hover:text-rose-300"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
               <input
                 id="input-decision-expiry-date"
                 type="date"
                 value={expiryDate}
                 onChange={(e) => setExpiryDate(e.target.value)}
+                placeholder="No Sunset Expiry"
                 className="w-full px-2.5 py-1.5 text-xs bg-slate-900 border border-slate-700 text-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
+              <span className="text-[10px] text-slate-500 block mt-0.5">
+                {expiryDate ? 'Alerts at 30d, 7d, 1d & sunset' : 'Permanent institutional record'}
+              </span>
             </div>
           </div>
         </div>

@@ -10,11 +10,7 @@ import {
   BrainCircuit,
   PlusCircle,
   ArrowRight,
-  TrendingUp,
-  Clock,
-  ShieldCheck,
-  Building,
-  Users
+  Clock
 } from 'lucide-react';
 
 interface DashboardViewProps {
@@ -43,7 +39,7 @@ export function DashboardView({ onNavigate, onOpenCreateDecision }: DashboardVie
 
   const activeDecisions = decisions.filter((d) => d.status === 'Active');
   const awaitingReview = decisions.filter(
-    (d) => d.status === 'Under Review' || d.status === 'Submitted for Review' || new Date(d.reviewDate) <= new Date()
+    (d) => d.status === 'Under Review' || d.status === 'Submitted for Review' || Boolean(d.reviewDate && new Date(d.reviewDate) <= new Date())
   );
   const pendingImplementations = implementations.filter(
     (i) => i.status === 'Reported Complete' || i.status === 'In Progress' || i.status === 'Pending'

@@ -9,10 +9,7 @@ import { VersionHistoryModal } from './VersionHistoryModal';
 import { LifecycleTestSuiteModal } from './LifecycleTestSuiteModal';
 import {
   ArrowLeft,
-  Calendar,
-  User,
   Shield,
-  Building,
   Users,
   Layers,
   FileText,
@@ -22,14 +19,10 @@ import {
   AlertTriangle,
   RotateCcw,
   Edit3,
-  Plus,
   GitBranch,
-  ShieldAlert,
   HelpCircle,
   ExternalLink,
   ShieldCheck,
-  Sparkles,
-  Link2,
   Eye
 } from 'lucide-react';
 
@@ -321,15 +314,19 @@ export function DecisionDetailView({
             </span>
           </div>
           <div>
-            <span className="text-slate-400 block text-[11px] font-medium">Effective Date</span>
+            <span className="text-slate-400 block text-[11px] font-medium">Scheduled Review Date</span>
             <span className="font-semibold text-slate-200 mt-0.5 block font-mono">
-              {decision.effectiveDate}
+              {decision.reviewDate || (
+                <span className="text-slate-500 font-sans italic font-normal">None Scheduled</span>
+              )}
             </span>
           </div>
           <div>
-            <span className="text-slate-400 block text-[11px] font-medium">Scheduled Review Date</span>
-            <span className="font-semibold text-slate-200 mt-0.5 block font-mono">
-              {decision.reviewDate}
+            <span className="text-slate-400 block text-[11px] font-medium">Sunset Expiry Date</span>
+            <span className="font-semibold text-purple-300 mt-0.5 block font-mono">
+              {decision.expiryDate || (
+                <span className="text-slate-500 font-sans italic font-normal">Perpetual (No Expiry)</span>
+              )}
             </span>
           </div>
         </div>

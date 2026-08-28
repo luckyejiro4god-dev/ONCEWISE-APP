@@ -49,11 +49,68 @@ export interface Organisation {
   id: string;
   name: string;
   slug: string;
-  category: 'School' | 'SMB' | 'NGO' | 'Professional Association' | 'Other';
+  category?: 'School' | 'SMB' | 'NGO' | 'Professional Association' | 'Other' | string;
+  type?: string;
+  country?: string;
+  email?: string;
+  ownerName?: string;
+  ownerEmail?: string;
+  capacity?: string;
   description?: string;
   departments: string[];
+  userCount?: number;
+  setupStep?: number;
+  isSetupComplete?: boolean;
+  timezone?: string;
+  currency?: string;
+  defaultReviewPeriodDays?: number;
+  retentionPeriodYears?: number;
+  legalEntityName?: string;
+  legalName?: string;
+  governanceModel?: string;
+  brandingLogoUrl?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export type OrganisationMembership = Membership;
+
+export interface UserInvitation {
+  id: string;
+  organisationId: string;
+  email: string;
+  name: string;
+  role: UserRole;
+  department: string;
+  status: 'Pending' | 'Accepted' | 'Revoked';
+  token: string;
+  invitedBy: string;
+  invitedAt: string;
+  expiresAt: string;
+}
+
+export interface SecurityEvent {
+  id: string;
+  organisationId: string;
+  type: string;
+  description: string;
+  severity: 'info' | 'warn' | 'critical';
+  userId: string;
+  userName: string;
+  ipAddress?: string;
+  timestamp: string;
+  status: 'Allowed' | 'Blocked' | 'Enforced';
+}
+
+export interface DataDeletionRequest {
+  id: string;
+  organisationId: string;
+  requestedBy: string;
+  requestedAt: string;
+  reason: string;
+  status: 'Pending Approval' | 'In Grace Period' | 'Completed' | 'Cancelled';
+  gracePeriodDays: number;
+  targetExecutionDate: string;
 }
 
 export interface Membership {
@@ -106,8 +163,8 @@ export interface Decision {
   approvingAuthority: string;
   decisionDate: string;
   effectiveDate: string;
-  reviewDate: string;
-  expiryDate?: string;
+  reviewDate?: string; // Optional: May have review date, or no review date
+  expiryDate?: string; // Optional: May have expiry date, or no expiry date
   affectedDepartments: string[];
   affectedRoles: string[];
   affectedGroups: string[];
@@ -233,17 +290,33 @@ export interface AuditLogEntry {
   timestamp: string;
 }
 
+export type NotificationType =
+  | 'review_due'
+  | 'review_30d'
+  | 'review_7d'
+  | 'review_1d'
+  | 'review_overdue'
+  | 'expiry_approaching'
+  | 'expiry_30d'
+  | 'expiry_7d'
+  | 'expiry_1d'
+  | 'expiry_expired'
+  | 'implementation_pending'
+  | 'conflict_flagged'
+  | 'decision_approved';
+
 export interface NotificationItem {
   id: string;
   organisationId: string;
   userId?: string;
   title: string;
   message: string;
-  type: 'review_due' | 'implementation_pending' | 'conflict_flagged' | 'decision_approved' | 'expiry_approaching';
+  type: NotificationType;
   linkId?: string;
   linkType?: 'decision' | 'implementation' | 'conflict';
   createdAt: string;
   read: boolean;
+  stage?: '30d' | '7d' | '1d' | 'overdue' | 'expired';
 }
 
 export interface GroundedEvidenceCitation {
